@@ -147,6 +147,13 @@ with `mongorestore` before the tests start. `test_generate_plots.py` checks summ
 runs `bin/generate_plots.py` on it, and compares the outputs with `viz_scripts/tests/data/expected_plots`.
 The test stack uses its own throwaway database and `/plots` directory, so it does not touch your dev data or local `plots/`.
 
+The Compose test build also builds the server base and server test images from
+the matching `e-mission-server` checkout in `server/` (check it out there
+before running the Compose commands locally). The public dashboard
+production image extends the server base; its test image adds dashboard test
+modules and the server test modules/data. GitHub Actions checks out the matching
+server revision automatically.
+
 The tests use the local copy of the `stage-program` config in `viz_scripts/tests/data/configs`, not the one on GitHub.
 If `viz_scripts/conf/storage/db.conf` exists, it overrides `DB_HOST` and the plot test fails; remove it before running the tests.
 

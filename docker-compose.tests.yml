@@ -1,10 +1,37 @@
-version: "3"
 services:
+  server-base:
+    profiles: ["build-only"]
+    build:
+      context: server
+      dockerfile: Dockerfile
+    image: e-mission/server-base:local
+
+  server-test:
+    profiles: ["build-only"]
+    build:
+      context: server
+      dockerfile: Dockerfile.test
+      additional_contexts:
+        server-base: service:server-base
+    image: e-mission/server-test:local
+
+  dashboard-base:
+    profiles: ["build-only"]
+    image: em-pub-dash-dev/viz-scripts-base:local
+    build:
+      context: viz_scripts
+      dockerfile: Dockerfile
+      additional_contexts:
+        server-base: service:server-base
+
   notebook-server:
     image: em-pub-dash-dev/viz-scripts
     build:
       context: viz_scripts
-      dockerfile: tests/Dockerfile.test
+      dockerfile: Dockerfile.test
+      additional_contexts:
+        dashboard-base: service:dashboard-base
+        server-test: service:server-test
     depends_on:
       db:
         condition: service_healthy
@@ -17,8 +44,6 @@ services:
       - STUDY_CONFIG=stage-program
     networks:
       - emission
-    volumes:
-      - ./viz_scripts:/usr/src/app/saved-notebooks
   # No named volume, so tests always start from an empty database and never share the dev volume
   db:
     image: mongo:8.0.4

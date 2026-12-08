@@ -17,6 +17,8 @@ services:
     build: 
       context: viz_scripts
       dockerfile: Dockerfile
+      additional_contexts:
+        server-base: docker-image://ghcr.io/e-mission/e-mission-server:master
     depends_on:
       - db
     environment:

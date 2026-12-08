@@ -5,6 +5,28 @@
 # Separate project, so this never shares containers with the dev stack
 name: em-public-dashboard-recreate-test-exp
 services:
+  server-base:
+    profiles: ["build-only"]
+    build:
+      context: server
+      dockerfile: Dockerfile
+    image: e-mission/server-base:local
+  server-test:
+    profiles: ["build-only"]
+    build:
+      context: server
+      dockerfile: Dockerfile.test
+      additional_contexts:
+        server-base: service:server-base
+    image: e-mission/server-test:local
+  dashboard-base:
+    profiles: ["build-only"]
+    image: em-pub-dash-dev/viz-scripts-base:local
+    build:
+      context: viz_scripts
+      dockerfile: Dockerfile
+      additional_contexts:
+        server-base: service:server-base
   # No named volume, so every run starts from an empty database
   db:
     image: mongo:8.0.4
@@ -18,7 +40,10 @@ services:
     image: em-pub-dash-dev/viz-scripts
     build:
       context: viz_scripts
-      dockerfile: tests/Dockerfile.test
+      dockerfile: Dockerfile.test
+      additional_contexts:
+        dashboard-base: service:dashboard-base
+        server-test: service:server-test
     depends_on:
       db:
         condition: service_healthy
