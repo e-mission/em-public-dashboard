@@ -76,6 +76,10 @@ def run_generate_plots(url):
             [sys.executable, "-c", RUN_WITH_LOCAL_CONFIG, str(STUDY_CONFIG_FILE),
              "bin/generate_plots.py", f"{nb}.ipynb", "default", "-d", "2016", "8"],
             cwd=NOTEBOOK_DIR, env=env, capture_output=True, text=True)
+        diagnostics = [line for line in result.stdout.splitlines()
+                       if line.startswith("Unable to generate ")]
+        if diagnostics:
+            print("\n".join(diagnostics))
         assert result.returncode == 0, f"{nb} failed:\n{result.stdout[-3000:]}\n{result.stderr[-3000:]}"
     return start
 

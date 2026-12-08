@@ -27,19 +27,11 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v2
 
-    - name: Checkout server image sources
-      uses: actions/checkout@v7
-      with:
-        repository: e-mission/e-mission-server
-        ref: refs/pull/1165/head
-        path: server
-
     - name: Run the tests using docker-compose
       working-directory: .github/workflows
       run:  |
-        docker compose -f ../../docker-compose.tests.yml build server-base server-test dashboard-base notebook-server
         # Not `up --exit-code-from`: it aborts the stack as soon as the one-shot db-restore service exits
-        docker compose -f ../../docker-compose.tests.yml run --rm notebook-server
+        docker compose -f ../../docker-compose.tests.yml run --build --rm notebook-server
 
     - name: Build public dashboard frontend for smoke test
       run: |

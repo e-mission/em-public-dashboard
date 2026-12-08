@@ -137,8 +137,7 @@ part to ensure non-bitrotted code.
 ### Running the tests
 
 ```
-$ docker compose -f docker-compose.tests.yml build
-$ docker compose -f docker-compose.tests.yml run --rm notebook-server
+$ docker compose -f docker-compose.tests.yml run --build --rm notebook-server
 $ docker compose -f docker-compose.tests.yml down -v
 ```
 
@@ -147,12 +146,14 @@ with `mongorestore` before the tests start. `test_generate_plots.py` checks summ
 runs `bin/generate_plots.py` on it, and compares the outputs with `viz_scripts/tests/data/expected_plots`.
 The test stack uses its own throwaway database and `/plots` directory, so it does not touch your dev data or local `plots/`.
 
-The Compose test build also builds the server base and server test images from
-the matching `e-mission-server` checkout in `server/` (check it out there
-before running the Compose commands locally). The public dashboard
-production image extends the server base; its test image adds dashboard test
-modules and the server test modules/data. GitHub Actions checks out the matching
-server revision automatically.
+The production, development, test and data-regeneration stacks share dashboard
+image, frontend runtime, MongoDB and healthcheck definitions in
+`docker-compose.images.yml`. Each stack defines its own notebook runtime
+environment, command and mounts. The dashboard test image extends the
+production image and includes the server's `emission` package from the
+published `e-mission-server:v5.0.1-test` image. Development, tests and data
+regeneration mount `viz_scripts`, so scripts and tests run against local
+changes.
 
 The tests use the local copy of the `stage-program` config in `viz_scripts/tests/data/configs`, not the one on GitHub.
 If `viz_scripts/conf/storage/db.conf` exists, it overrides `DB_HOST` and the plot test fails; remove it before running the tests.
@@ -164,12 +165,12 @@ Only do this when you intend to change the test data or the expected outputs, an
 - To rebuild the dump from the server's `real_examples` (e.g. after editing `viz_scripts/tests/create_test_db.py`)
   and regenerate the expected summary statistics and plot outputs from it:
    ```
-   $ docker compose -f docker-compose.recreate-test-exp.yml run --rm regenerate
+   $ docker compose -f docker-compose.recreate-test-exp.yml run --build --rm regenerate
    $ docker compose -f docker-compose.recreate-test-exp.yml down -v
    ```
 - To regenerate only the expected values from the existing dump (e.g. after an intentional change to the plots):
    ```
-   $ docker compose -f docker-compose.tests.yml run --rm notebook-server bash -c \
+   $ docker compose -f docker-compose.tests.yml run --build --rm notebook-server bash -c \
        "source setup/activate.sh && cd saved-notebooks/tests && PYTHONPATH=/usr/src/app python regenerate_expected_plots.py"
    $ docker compose -f docker-compose.tests.yml down -v
    ```
