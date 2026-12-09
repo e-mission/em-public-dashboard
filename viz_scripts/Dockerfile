@@ -1,5 +1,5 @@
 # python 3
-FROM ghcr.io/e-mission/e-mission-server:v4.0.2
+FROM ghcr.io/e-mission/e-mission-server:v5.0.0
 LABEL org.opencontainers.image.source=https://github.com/e-mission/em-public-dashboard
 
 VOLUME /plots
