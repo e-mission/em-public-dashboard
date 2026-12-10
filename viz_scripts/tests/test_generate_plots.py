@@ -1,4 +1,5 @@
 import collections
+import difflib
 import json
 import os
 import pathlib
@@ -71,13 +72,17 @@ def run_generate_plots(url):
         "conf/storage/db.conf overrides DB_HOST, so the notebooks would not read the test database"
     env = {**os.environ, "DB_HOST": url, "STUDY_CONFIG": "stage-program"}
     start = time.time()
+    all_diagnostics = []
     for nb in NOTEBOOKS:
         result = subprocess.run(
             [sys.executable, "-c", RUN_WITH_LOCAL_CONFIG, str(STUDY_CONFIG_FILE),
              "bin/generate_plots.py", f"{nb}.ipynb", "default", "-d", "2016", "8"],
             cwd=NOTEBOOK_DIR, env=env, capture_output=True, text=True)
+        notebook_diagnostics = [line for line in result.stdout.splitlines()
+                                if line.startswith("Unable to generate ")]
+        all_diagnostics.extend(notebook_diagnostics)
         assert result.returncode == 0, f"{nb} failed:\n{result.stdout[-3000:]}\n{result.stderr[-3000:]}"
-    return start
+    return start, all_diagnostics
 
 
 @pytest.fixture(scope="module")
@@ -99,11 +104,24 @@ def test_summary_statistics(restored_db):
 
 @pytest.mark.parametrize("name", EXPECTED_TEXT_FILES)
 def test_text_output_matches(generated_plots, name):
+    generated_at, diagnostics = generated_plots
     actual = PLOTS_DIR / name
-    assert actual.stat().st_mtime >= generated_plots - 1, f"{name} was not regenerated"
-    assert actual.read_text() == (EXPECTED_DIR / name).read_text()
+    assert actual.stat().st_mtime >= generated_at - 1, f"{name} was not regenerated"
+    actual_text = actual.read_text()
+    expected_text = (EXPECTED_DIR / name).read_text()
+    if actual_text != expected_text:
+        diff = "\n".join(difflib.unified_diff(
+            expected_text.splitlines(),
+            actual_text.splitlines(),
+            fromfile="expected",
+            tofile="actual",
+            lineterm="",
+        ))
+        details = f"\nNotebook diagnostics:\n" + "\n".join(diagnostics) if diagnostics else ""
+        pytest.fail(f"{name} differs:\n{diff}{details}")
 
 
 @pytest.mark.parametrize("name", EXPECTED_PNGS)
 def test_png_generated(generated_plots, name):
-    assert (PLOTS_DIR / name).stat().st_mtime >= generated_plots - 1, f"{name} was not regenerated"
+    generated_at, _ = generated_plots
+    assert (PLOTS_DIR / name).stat().st_mtime >= generated_at - 1, f"{name} was not regenerated"

@@ -1,25 +1,24 @@
 version: "3"
 services:
+  dashboard-base:
+    extends:
+      file: docker-compose.images.yml
+      service: dashboard-base
   dashboard:
+    extends:
+      file: docker-compose.images.yml
+      service: frontend-runtime
     image: em-pub-dash-dev/frontend
     build:
         context: frontend
         dockerfile: Dockerfile.dev
-    depends_on:
-      - db
-    ports:
-      # DASH in numbers
-      - "3274:6060"
     volumes:
       - ./frontend:/public
-      - ./plots:/public/plots
-    networks:
-       - emission
   notebook-server:
-    image: em-pub-dash-dev/viz-scripts
-    build:
-      context: viz_scripts
-      dockerfile: Dockerfile.dev
+    extends:
+      file: docker-compose.images.yml
+      service: dashboard-test
+    command: ["/bin/bash", "/usr/src/app/.docker/start_notebook.sh"]
     depends_on:
       - db
     environment:
@@ -28,22 +27,16 @@ services:
       - CRON_MODE=
       - STUDY_CONFIG=stage-program
     ports:
-      # ipynb in numbers
       - "47962:47962"
-    networks:
-      - emission
     volumes:
       - ./viz_scripts:/usr/src/app/saved-notebooks
       - ./plots:/plots
   db:
-    image: mongo:8.0.4
+    extends:
+      file: docker-compose.images.yml
+      service: db
     volumes:
       - mongo-data:/data/db
-    networks:
-       - emission
-
-networks:
-  emission:
 
 volumes:
   mongo-data:

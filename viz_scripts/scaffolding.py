@@ -391,7 +391,7 @@ async def load_viz_notebook_sensor_inference_data(year, month, program, labels, 
     
     if len(expanded_ct) > 0:
         expanded_ct["primary_mode_non_other"] = participant_ct_df.cleaned_section_summary.apply(get_max_mode_from_summary)
-        expanded_ct.primary_mode_non_other.replace({"ON_FOOT": "WALKING"}, inplace=True)
+        expanded_ct["primary_mode_non_other"] = expanded_ct["primary_mode_non_other"].replace({"ON_FOOT": "WALKING"})
         valid_sensed_modes = ["WALKING", "BICYCLING", "IN_VEHICLE", "AIR_OR_HSR", "UNKNOWN", "INVALID"]
         expanded_ct["primary_mode"] = expanded_ct.primary_mode_non_other.apply(lambda pm: "OTHER" if pm not in valid_sensed_modes else pm)
 

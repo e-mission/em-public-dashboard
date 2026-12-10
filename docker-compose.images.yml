@@ -1,0 +1,28 @@
+services:
+  frontend-runtime:
+    ports:
+      - "3274:6060"
+    volumes:
+      - ./plots:/public/plots
+
+  dashboard-base:
+    scale: 0
+    image: em-pub-dash-dev/viz-scripts-base:local
+    build:
+      context: viz_scripts
+      dockerfile: Dockerfile
+
+  dashboard-test:
+    image: em-pub-dash-dev/viz-scripts
+    build:
+      context: viz_scripts
+      dockerfile: tests/Dockerfile.test
+      additional_contexts:
+        dashboard-base: service:dashboard-base
+
+  db:
+    image: mongo:8.0.4
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 2s
+      retries: 30
