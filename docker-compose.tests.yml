@@ -18,6 +18,7 @@ services:
       - WEB_SERVER_HOST=0.0.0.0
       - CRON_MODE=
       - STUDY_CONFIG=stage-program
+      - GENERATE_PLOTS_DIAGNOSTICS=true
     volumes:
       - ./viz_scripts:/usr/src/app/saved-notebooks
     command: ["/bin/bash", "/usr/src/app/saved-notebooks/docker/start_tests.sh"]

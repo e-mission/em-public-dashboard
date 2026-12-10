@@ -83,13 +83,15 @@ def compute_for_date(month, year):
     new_nb = nbp.replace_definitions(nb, params)
 
     # Execute the notebook with the new parameters
-    nbclient.execute(new_nb)
-    for cell in new_nb.cells:
-        for output in cell.get("outputs", []):
-            if output.get("output_type") == "stream":
-                for line in output.get("text", "").splitlines():
-                    if line.startswith("Unable to generate "):
-                        print(line)
+    executed_nb = nbclient.execute(new_nb)
+    # Only CI sets this flag (see docker-compose.tests.yml), so production does not print diagnostics
+    if os.getenv("GENERATE_PLOTS_DIAGNOSTICS") == "true":
+        for cell in executed_nb.cells:
+            for output in cell.get("outputs", []):
+                if output.get("output_type") == "stream":
+                    for line in output.get("text", "").splitlines():
+                        if line.startswith("Unable to generate "):
+                            print(line)
 
 # Compute for every month until now
 for month_year in compute_range:
