@@ -84,6 +84,12 @@ def compute_for_date(month, year):
 
     # Execute the notebook with the new parameters
     nbclient.execute(new_nb)
+    for cell in new_nb.cells:
+        for output in cell.get("outputs", []):
+            if output.get("output_type") == "stream":
+                for line in output.get("text", "").splitlines():
+                    if line.startswith("Unable to generate "):
+                        print(line)
 
 # Compute for every month until now
 for month_year in compute_range:

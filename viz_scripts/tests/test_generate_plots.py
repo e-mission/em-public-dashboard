@@ -1,4 +1,5 @@
 import collections
+import difflib
 import json
 import os
 import pathlib
@@ -105,7 +106,17 @@ def test_summary_statistics(restored_db):
 def test_text_output_matches(generated_plots, name):
     actual = PLOTS_DIR / name
     assert actual.stat().st_mtime >= generated_plots - 1, f"{name} was not regenerated"
-    assert actual.read_text() == (EXPECTED_DIR / name).read_text()
+    actual_text = actual.read_text()
+    expected_text = (EXPECTED_DIR / name).read_text()
+    if actual_text != expected_text:
+        diff = "\n".join(difflib.unified_diff(
+            expected_text.splitlines(),
+            actual_text.splitlines(),
+            fromfile="expected",
+            tofile="actual",
+            lineterm="",
+        ))
+        pytest.fail(f"{name} differs:\n{diff}")
 
 
 @pytest.mark.parametrize("name", EXPECTED_PNGS)
