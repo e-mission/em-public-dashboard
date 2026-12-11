@@ -1,10 +1,13 @@
-version: "3"
 services:
+  dashboard-base:
+    extends:
+      file: docker-compose.images.yml
+      service: dashboard-base
+
   notebook-server:
-    image: em-pub-dash-dev/viz-scripts
-    build:
-      context: viz_scripts
-      dockerfile: tests/Dockerfile.test
+    extends:
+      file: docker-compose.images.yml
+      service: dashboard-test
     depends_on:
       db:
         condition: service_healthy
@@ -15,29 +18,22 @@ services:
       - WEB_SERVER_HOST=0.0.0.0
       - CRON_MODE=
       - STUDY_CONFIG=stage-program
-    networks:
-      - emission
+      - GENERATE_PLOTS_DIAGNOSTICS=true
     volumes:
       - ./viz_scripts:/usr/src/app/saved-notebooks
-  # No named volume, so tests always start from an empty database and never share the dev volume
+    command: ["/bin/bash", "/usr/src/app/saved-notebooks/docker/start_tests.sh"]
   db:
-    image: mongo:8.0.4
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
-      interval: 2s
-      retries: 30
-    networks:
-       - emission
+    extends:
+      file: docker-compose.images.yml
+      service: db
+  # No named volume, so tests always start with a clean database.
   db-restore:
-    image: mongo:8.0.4
+    extends:
+      file: docker-compose.images.yml
+      service: db
     depends_on:
       db:
         condition: service_healthy
     volumes:
       - ./viz_scripts/tests/data/openpath_prod_stage_program.tar.gz:/dump.tar.gz:ro
     command: bash -c "mkdir -p /tmp/restore && tar xzf /dump.tar.gz -C /tmp/restore && mongorestore --host db --drop /tmp/restore/dump"
-    networks:
-      - emission
-
-networks:
-  emission:

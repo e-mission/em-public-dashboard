@@ -1,19 +1,15 @@
-# python 3
-FROM ghcr.io/e-mission/e-mission-server:v4.0.2
+# dashboard-base is supplied as a named context by Compose. The server's
+# .dockerignore excludes all tests directories, so only emission/tests is copied
+# from the server-test stage; the rest of emission comes from dashboard-base.
+FROM ghcr.io/e-mission/e-mission-server:v5.0.1-test AS server-test
+FROM dashboard-base
 
 VOLUME /plots
 
-ADD environment.yml /
-ADD tests/environment.yml /tests/environment.yml
-
 WORKDIR /usr/src/app
+COPY --from=server-test /usr/src/app/emission/tests /usr/src/app/emission/tests
 
-RUN /bin/bash -c "source setup/activate.sh && conda env update --name emission --file /environment.yml"
+ADD tests/environment.yml /tests/environment.yml
 RUN /bin/bash -c "source setup/activate.sh && conda env update --name emission --file /tests/environment.yml"
 
-ADD docker/start_tests.sh /usr/src/app/.docker/start_tests.sh
-RUN chmod u+x /usr/src/app/.docker/start_tests.sh
-
 EXPOSE 8888
-
-CMD ["/bin/bash", "/usr/src/app/.docker/start_tests.sh"]

@@ -7,13 +7,22 @@ updates:
       interval: "weekly"
 
   - package-ecosystem: "docker"
-    directories:
-      - "/viz_scripts"
-      - "/viz_scripts/tests"
+    directory: "/viz_scripts"
     schedule:
       interval: "daily"
     groups:
       notebook-server-base:
+        patterns:
+          - "ghcr.io/e-mission/e-mission-server"
+
+  - package-ecosystem: "docker"
+    directory: "/viz_scripts/tests"
+    schedule:
+      interval: "daily"
+    ignore:
+      - dependency-name: "dashboard-base"
+    groups:
+      notebook-server-test:
         patterns:
           - "ghcr.io/e-mission/e-mission-server"
 
