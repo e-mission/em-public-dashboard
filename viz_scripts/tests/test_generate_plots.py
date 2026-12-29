@@ -17,8 +17,8 @@ EXPECTED_DIR = TESTS_DIR / "data" / "expected_plots"
 EXPECTED_STATS_FILE = TESTS_DIR / "data" / "expected_summary_statistics.json"
 STUDY_CONFIG_FILE = TESTS_DIR / "data" / "configs" / "stage-program.nrel-op.json"
 PLOTS_DIR = pathlib.Path("/plots")
-# Restored from tests/data/openpath_prod_stage_program.tar.gz by the db-restore service in docker-compose.tests.yml
-TEST_DB = "openpath_prod_stage_program"
+# Restored from tests/data/openpath_stage_program.tar.gz by the db-restore service in docker-compose.tests.yml
+TEST_DB = "openpath_stage_program"
 # Survey notebooks only apply to ENKETO deployments; precompute_metrics refuses the overall (None, None) run
 NOTEBOOKS = ["generic_metrics", "generic_metrics_sensed", "generic_timeseries",
              "mode_specific_metrics", "mode_specific_timeseries", "energy_calculations"]
