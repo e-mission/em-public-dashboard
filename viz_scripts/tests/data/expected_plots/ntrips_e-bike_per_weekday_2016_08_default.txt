@@ -1,0 +1,3 @@
+Bar chart of Number of e-bike trips by weekday
+Based on 0 confirmed e-bike trips from 0 testers and participants
+of 0 total confirmed trips from 0 users (nan%).

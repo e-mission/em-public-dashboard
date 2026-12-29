@@ -1,0 +1,9 @@
+Number of trips for replaced modeUnable to generate
+Bar chart of Labeled `e-bike` by user
+0 trips (nan%)
+ from 0 testers and participants.
+Reason: year is 2016. month is 8. Registered_participants is 40. Participants_with_at_least_one_trip is 8. Participant_with_at_least_one_labeled_trip is 0. Trips_with_at_least_one_label is 0. Trips_with_mode_confirm_label is 0. Trips_with_trip_purpose_label is 0. Trips_with_replaced_mode_label is 0.Unable to generate
+Bar chart of Inferred `e-bike` from prior labels
+0 trips (nan%)
+ from 0 testers and participants.
+Reason: year is 2016. month is 8. Registered_participants is 40. Participants_with_at_least_one_trip is 8. Participant_with_at_least_one_inferred_trip is 0. Trips_with_at_least_one_inferred_label is 0. Trips_with_mode_confirm_inferred_label is 0. Trips_with_trip_purpose_inferred_label is 0. Trips_with_replaced_mode_inferred_label is 0.
