@@ -20,7 +20,9 @@ def get_sheet_links(survey_list, survey_info):
     return sheet_list
 
 #input: list of urls for the survey xlsx files
-#output: two dictionaries to translate the ?s/ans (?s dict is nested per survey)
+#output: two dictionaries to translate the ?s/ans
+#opt_dict is nested as survey -> question -> value -> label, since the same value (e.g. "1") can mean different things in different questions
+#quest_dict is nested as survey -> question -> question text
 #will run n surveys times
 def build_dictionaries(sheet_list):
     opt_dict = {}
@@ -34,6 +36,7 @@ def build_dictionaries(sheet_list):
 
         #nested dictionaries to keep surveys grouped
         survey_questions = {}
+        survey_options = {}
 
         labels = doc.getElementsByTagName("label")
         for label in labels:
@@ -44,21 +47,24 @@ def build_dictionaries(sheet_list):
                     survey_questions[str(label.parentNode.getAttribute("ref").split('/')[-1])] = get_label_text(label, itext)
 
             if label.parentNode.nodeName == 'item':
+                question = str(label.parentNode.parentNode.getAttribute("ref").split('/')[-1])
+                options = survey_options.setdefault(question, {})
                 if label.parentNode.parentNode.getAttribute("appearance") == "likert":
-                    if label.parentNode.getElementsByTagName("value")[0].firstChild.data not in opt_dict.keys():
+                    if label.parentNode.getElementsByTagName("value")[0].firstChild.data not in options.keys():
                         #use labels if not a dash and numbers if it is a dash?
                         text = get_label_text(label, itext)
                         if text == "-":
-                            opt_dict[label.parentNode.getElementsByTagName("value")[0].firstChild.data] = label.parentNode.getElementsByTagName("value")[0].firstChild.data
+                            options[label.parentNode.getElementsByTagName("value")[0].firstChild.data] = label.parentNode.getElementsByTagName("value")[0].firstChild.data
                         else:
-                            opt_dict[label.parentNode.getElementsByTagName("value")[0].firstChild.data] = text + ' (' + label.parentNode.getElementsByTagName("value")[0].firstChild.data + ')'
+                            options[label.parentNode.getElementsByTagName("value")[0].firstChild.data] = text + ' (' + label.parentNode.getElementsByTagName("value")[0].firstChild.data + ')'
                 elif label.parentNode.getElementsByTagName("value"):
-                    if label.parentNode.getElementsByTagName("value")[0].firstChild.data not in opt_dict.keys():
-                        opt_dict[label.parentNode.getElementsByTagName("value")[0].firstChild.data] = get_label_text(label, itext)
+                    if label.parentNode.getElementsByTagName("value")[0].firstChild.data not in options.keys():
+                        options[label.parentNode.getElementsByTagName("value")[0].firstChild.data] = get_label_text(label, itext)
                 elif label.parentNode.getElementsByTagName("name"):
-                    if label.parentNode.getElementsByTagName("name")[0].firstChild.data not in opt_dict.keys():
-                        opt_dict[label.parentNode.getElementsByTagName("name")[0].firstChild.data] = get_label_text(label, itext)
+                    if label.parentNode.getElementsByTagName("name")[0].firstChild.data not in options.keys():
+                        options[label.parentNode.getElementsByTagName("name")[0].firstChild.data] = get_label_text(label, itext)
 
+        opt_dict[survey_name] = survey_options
         quest_dict[survey_name] = survey_questions
 
     return opt_dict, quest_dict

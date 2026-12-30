@@ -110,15 +110,12 @@ class TestBuildDictionaries:
         opt_dict, quest_dict = scaffolding_surveys.build_dictionaries(
             {'TripSurvey': form.as_uri()})
 
-        assert opt_dict == {
-            'Walk': 'Walk',
-            'Bike': 'Bicycle',
-            '1': 'Just me',
-            '2': '2 Travelers',
+        assert opt_dict == {'TripSurvey': {
+            'travel_mode': {'Walk': 'Walk', 'Bike': 'Bicycle'},
+            'total_people': {'1': 'Just me', '2': '2 Travelers'},
             # likert options are labelled with their value; "-" maps the value to itself
-            '4': 'Very bad (4)',
-            '5': '5',
-        }
+            'satisfaction': {'4': 'Very bad (4)', '5': '5'},
+        }}
         # input fields (parking_cost) are not questions
         assert quest_dict == {'TripSurvey': {
             'travel_mode': 'What modes?',
@@ -176,13 +173,13 @@ class TestBuildDictionaries:
             {'LikertSurvey': form.as_uri()})
 
         # labelled points show "label (value)"; "-" points fall back to the bare value
-        assert opt_dict == {
+        assert opt_dict == {'LikertSurvey': {'ev_ready': {
             '1': 'Disagree (1)',
             '2': '2',
             '3': 'Neutral (3)',
             '4': '4',
             '5': 'Agree (5)',
-        }
+        }}}
         assert quest_dict == {'LikertSurvey': {'ev_ready': 'You have enough information to operate an EV.'}}
 
     def test_build_dictionaries_resolves_itext_labels(self, tmp_path):
@@ -192,11 +189,11 @@ class TestBuildDictionaries:
         opt_dict, quest_dict = scaffolding_surveys.build_dictionaries(
             {'ItextSurvey': form.as_uri()})
 
-        assert opt_dict == {
+        assert opt_dict == {'ItextSurvey': {'ev_ready': {
             '1': 'Disagree (1)',
             '2': '2',
             '3': 'Neutral (3)',
-        }
+        }}}
         assert quest_dict == {'ItextSurvey': {'ev_ready': 'You have enough information to operate an EV.'}}
 
     def test_build_dictionaries_groups_questions_by_survey(self, tmp_path):
@@ -209,5 +206,33 @@ class TestBuildDictionaries:
 
         assert set(quest_dict.keys()) == {'TripSurvey', 'OtherSurvey'}
         assert quest_dict['OtherSurvey'] == {'other': 'Other question'}
-        assert opt_dict['X'] == 'Example'
-        assert opt_dict['Walk'] == 'Walk'
+        assert opt_dict['OtherSurvey'] == {'other': {'X': 'Example'}}
+        assert opt_dict['TripSurvey']['travel_mode']['Walk'] == 'Walk'
+
+    def test_build_dictionaries_same_value_in_different_questions(self, tmp_path):
+        # the same value ("1") means different things in different questions, e.g. parking codes and party size
+        form = """<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
+  <h:head><h:title>Collision survey</h:title></h:head>
+  <h:body>
+    <select1 ref="/data/parking_location">
+      <label>Where did you park?</label>
+      <item><label>Street</label><value>1</value></item>
+    </select1>
+    <select1 ref="/data/total_people">
+      <label>Total people</label>
+      <item><label>Just me</label><value>1</value></item>
+    </select1>
+  </h:body>
+</h:html>
+"""
+        path = tmp_path / "collision.xml"
+        path.write_text(form)
+        opt_dict, _ = scaffolding_surveys.build_dictionaries({'CollisionSurvey': path.as_uri()})
+
+        assert opt_dict == {'CollisionSurvey': {
+            'parking_location': {'1': 'Street'},
+            'total_people': {'1': 'Just me'},
+        }}
+        assert scaffolding_surveys.translate_options('1', opt_dict['CollisionSurvey']['parking_location']) == 'Street'
+        assert scaffolding_surveys.translate_options('1', opt_dict['CollisionSurvey']['total_people']) == 'Just me'

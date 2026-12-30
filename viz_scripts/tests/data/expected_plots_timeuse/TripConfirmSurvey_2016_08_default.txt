@@ -23,4 +23,4 @@ Nobody (0 people) is 3.0(100.0%).
 Stacked Bar of: Vehicle
 trip:
 Parking location
-Just me is 3.0(100.0%).
+Own driveway/garage is 3.0(100.0%).
