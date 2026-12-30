@@ -1,0 +1,26 @@
+TripConfirmSurvey
+Based on 3 trips from 1 testers and participants
+Stacked Bar of: What were
+the purposes
+of this trip?
+Recreational (eg. exercise) is 3.0(100.0%).
+
+Stacked Bar of: What were the
+modes of transport
+used in this trip?
+Walk is 3.0(100.0%).
+
+Stacked Bar of: Total
+people
+in trip party
+4 Travelers is 3.0(100.0%).
+
+Stacked Bar of: Non-household
+member(s)
+on trip
+Nobody (0 people) is 3.0(100.0%).
+
+Stacked Bar of: Vehicle
+trip:
+Parking location
+Just me is 3.0(100.0%).

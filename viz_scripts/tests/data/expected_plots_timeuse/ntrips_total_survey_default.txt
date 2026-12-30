@@ -1,0 +1,18 @@
+Number of trips for each mode (selected by users)
+Stacked Bar of: Count of Trips
+195 trips (100%)
+ from 33 testers and participants
+IN_VEHICLE is 75(38.5%).
+WALKING is 58(29.7%).
+UNKNOWN is 38(19.5%).
+BICYCLING is 20(10.3%).
+AIR_OR_HSR is 4(2.1%).
+
+Stacked Bar of: Distance of Trips
+195 trips (100%)
+ from 33 testers and participants
+AIR_OR_HSR is 8586.60969669029(78.1%).
+IN_VEHICLE is 1399.839161152145(12.7%).
+UNKNOWN is 942.7206123634306(8.6%).
+WALKING is 38.08279439548698(0.3%).
+BICYCLING is 32.764329553469985(0.3%).

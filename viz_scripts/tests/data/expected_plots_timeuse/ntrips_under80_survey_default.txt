@@ -1,0 +1,9 @@
+Number of trips per travel model under 10.0 kilometers
+[10.0 kilometers represents 80th percentile of trip length]
+Stacked Bar of: Sensed by OpenPATH
+156 trips (80% of all trips)
+from 33 testers and participants
+WALKING is 58(37.2%).
+IN_VEHICLE is 46(29.5%).
+UNKNOWN is 32(20.5%).
+BICYCLING is 20(12.8%).

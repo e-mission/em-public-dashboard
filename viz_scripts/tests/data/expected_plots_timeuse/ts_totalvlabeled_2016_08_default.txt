@@ -1,0 +1,3 @@
+multivariate timeseries chart of Total Trips vs Labeled Trips
+Based on 3 confirmed trips from 1 testers and participants
+of 42 total  trips from 8 users (7.14%).

@@ -1,0 +1,3 @@
+Bar chart of Average Kilometers for each mode with > 3 entries
+(inferred by OpenPATH from phone sensors)
+Based on 195 trips from 33 testers and participants. AIR_OR_HSR is 2146.7. UNKNOWN is 24.8. IN_VEHICLE is 18.7. BICYCLING is 1.6. WALKING is 0.7.
