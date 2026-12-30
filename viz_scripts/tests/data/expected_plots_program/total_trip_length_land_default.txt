@@ -1,0 +1,24 @@
+Total trip length (kilometers) covered by each mode on land
+Stacked Bar of: Labeled by user
+12 trips (100% of all labeled,
+6% of all trips)
+from 3 testers and participants
+E-bike is 22.23144136964304(64.3%).
+Gas Car Shared Ride is 9.918122887767108(28.7%).
+Walk is 2.4090206253129494(7.0%).
+
+Stacked Bar of: Inferred from prior labels
+12 trips (100% of all inferred,
+6% of all trips)
+from 3 testers and participants
+E-bike is 22.23144136964304(64.3%).
+Gas Car Shared Ride is 9.918122887767108(28.7%).
+Walk is 2.4090206253129494(7.0%).
+
+Stacked Bar of: Sensed by OpenPATH
+184 trips (98% of all trips)
+from 32 testers and participants
+IN_VEHICLE is 1174.0121348227397(53.6%).
+UNKNOWN is 941.6745280480944(43.0%).
+BICYCLING is 40.447601986440816(1.8%).
+WALKING is 35.00577920762404(1.6%).

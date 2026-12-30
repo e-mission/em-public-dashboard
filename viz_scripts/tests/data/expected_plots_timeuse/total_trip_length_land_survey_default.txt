@@ -1,0 +1,8 @@
+Total trip length (kilometers) covered by each mode by land
+Stacked Bar of: Sensed by OpenPATH
+191 trips (98% of all trips)
+from 33 testers and participants
+IN_VEHICLE is 1399.839161152145(58.0%).
+UNKNOWN is 942.7206123634306(39.1%).
+WALKING is 38.08279439548698(1.6%).
+BICYCLING is 32.764329553469985(1.4%).

@@ -13,15 +13,35 @@ from pymongo import uri_parser
 
 TESTS_DIR = pathlib.Path(__file__).parent
 NOTEBOOK_DIR = TESTS_DIR.parent
-EXPECTED_DIR = TESTS_DIR / "data" / "expected_plots"
-EXPECTED_STATS_FILE = TESTS_DIR / "data" / "expected_summary_statistics.json"
-STUDY_CONFIG_FILE = TESTS_DIR / "data" / "configs" / "stage-program.nrel-op.json"
 PLOTS_DIR = pathlib.Path("/plots")
-# Restored from tests/data/openpath_prod_stage_program.tar.gz by the db-restore service in docker-compose.tests.yml
-TEST_DB = "openpath_prod_stage_program"
 # Survey notebooks only apply to ENKETO deployments; precompute_metrics refuses the overall (None, None) run
-NOTEBOOKS = ["generic_metrics", "generic_metrics_sensed", "generic_timeseries",
-             "mode_specific_metrics", "mode_specific_timeseries", "energy_calculations"]
+BASE_NOTEBOOKS = ["generic_metrics_sensed", "generic_timeseries"]
+# Each study has its own database, restored from tests/data/<db>.tar.gz by db-restore in docker-compose.tests.yml
+STUDIES = {
+    "program": {
+        "db": "openpath_stage_program",
+        "config": "stage-program",
+        "notebooks": BASE_NOTEBOOKS + ["generic_metrics", "mode_specific_metrics", "mode_specific_timeseries", "energy_calculations"],
+        "expected_dir": "expected_plots_program",
+        "expected_stats": "expected_summary_statistics_program.json",
+    },
+    "timeuse": {
+        "db": "openpath_stage_timeuse",
+        "config": "stage-timeuse",
+        # The program-only notebooks (generic_metrics, mode_specific_*, energy_calculations) raise on ENKETO,
+        # so timeuse runs the generic ones plus the survey notebooks
+        "notebooks": BASE_NOTEBOOKS + ["survey_metrics", "survey_responses"],
+        "expected_dir": "expected_plots_timeuse",
+        "expected_stats": "expected_summary_statistics_timeuse.json",
+    },
+}
+# Selects the study to test; CI runs the default, then the timeuse study
+STUDY = STUDIES[os.environ["TEST_STUDY"]]
+TEST_DB = STUDY["db"]
+NOTEBOOKS = STUDY["notebooks"]
+EXPECTED_DIR = TESTS_DIR / "data" / STUDY["expected_dir"]
+EXPECTED_STATS_FILE = TESTS_DIR / "data" / STUDY["expected_stats"]
+STUDY_CONFIG_FILE = TESTS_DIR / "data" / "configs" / f"{STUDY['config']}.nrel-op.json"
 # PNG bytes differ between runs, so only check that they are written
 # .html outputs repeat the .txt results as tables, so only .txt is compared
 EXPECTED_TEXT_FILES = sorted(p.name for p in EXPECTED_DIR.glob("*.txt"))
@@ -30,7 +50,7 @@ EXPECTED_PNGS = sorted(p.stem + ".png" for p in EXPECTED_DIR.glob("*.txt"))
 # Not mocked: emcommon may call the US Census geocoder for transit footprints from the notebook kernels;
 # the current test data does not trigger it, but data changes could make this test network-dependent
 RUN_WITH_LOCAL_CONFIG = """
-import runpy, sys, types
+import runpy, sys, types, pathlib
 from unittest import mock
 import emission.core.deployment_config as ecdc
 config_file, script = sys.argv[1], sys.argv[2]
@@ -39,7 +59,7 @@ with open(config_file) as f:
 sys.argv = sys.argv[2:]
 with mock.patch.object(ecdc.requests, "get", return_value=response) as get:
     runpy.run_path(script, run_name="__main__")
-get.assert_called_once_with(ecdc.CONFIGS_URL + "stage-program.nrel-op.json")
+get.assert_called_once_with(ecdc.CONFIGS_URL + pathlib.Path(config_file).name)
 """
 
 
@@ -70,7 +90,7 @@ def run_generate_plots(url):
     """Returns the start time, so callers can tell regenerated outputs from stale ones."""
     assert not (NOTEBOOK_DIR / "conf" / "storage" / "db.conf").exists(), \
         "conf/storage/db.conf overrides DB_HOST, so the notebooks would not read the test database"
-    env = {**os.environ, "DB_HOST": url, "STUDY_CONFIG": "stage-program"}
+    env = {**os.environ, "DB_HOST": url, "STUDY_CONFIG": STUDY["config"]}
     start = time.time()
     all_diagnostics = []
     for nb in NOTEBOOKS:

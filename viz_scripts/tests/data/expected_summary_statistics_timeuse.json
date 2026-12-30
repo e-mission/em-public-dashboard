@@ -1,0 +1,19 @@
+{
+  "collection_counts": {
+    "Stage_Profiles": 36,
+    "Stage_analysis_timeseries": 15377,
+    "Stage_pipeline_state": 396,
+    "Stage_timeseries": 199130,
+    "Stage_updateable_models": 0,
+    "Stage_uuids": 36
+  },
+  "composite_trips": 205,
+  "confirmed_trips": 195,
+  "label_counts": {
+    "mode_confirm": {},
+    "purpose_confirm": {},
+    "replaced_mode": {}
+  },
+  "labeled_confirmed_trips": 12,
+  "users_with_composite_trips": 33
+}

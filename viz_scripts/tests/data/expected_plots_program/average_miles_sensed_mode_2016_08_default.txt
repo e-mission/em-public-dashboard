@@ -1,0 +1,3 @@
+Bar chart of Average Kilometers for each mode with > 3 entries
+(inferred by OpenPATH from phone sensors)
+Based on 31 trips from 6 testers and participants. IN_VEHICLE is 23.2. BICYCLING is 2.8. WALKING is 0.5.

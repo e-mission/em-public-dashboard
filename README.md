@@ -141,9 +141,11 @@ $ docker compose -f docker-compose.tests.yml run --build --rm notebook-server
 $ docker compose -f docker-compose.tests.yml down -v
 ```
 
-This is what CI runs. The `db-restore` service loads `viz_scripts/tests/data/openpath_prod_stage_program.tar.gz`
-with `mongorestore` before the tests start. `test_generate_plots.py` checks summary statistics of that database,
-runs `bin/generate_plots.py` on it, and compares the outputs with `viz_scripts/tests/data/expected_plots`.
+This is what CI runs. The `db-restore` service loads both `viz_scripts/tests/data/openpath_stage_program.tar.gz` and
+`openpath_stage_timeuse.tar.gz` with `mongorestore` before the tests start. `test_generate_plots.py` runs twice: once against
+`openpath_stage_program` (`TEST_STUDY=program`) and once against `openpath_stage_timeuse` (`TEST_STUDY=timeuse`). For each
+study it checks summary statistics of that database, runs `bin/generate_plots.py` on it, and compares the outputs with
+`viz_scripts/tests/data/expected_plots_<study>`.
 The test stack uses its own throwaway database and `/plots` directory, so it does not touch your dev data or local `plots/`.
 
 The production, development, test and data-regeneration stacks share dashboard
@@ -162,20 +164,39 @@ If `viz_scripts/conf/storage/db.conf` exists, it overrides `DB_HOST` and the plo
 
 Only do this when you intend to change the test data or the expected outputs, and review the results with `git diff`.
 
-- To rebuild the dump from the server's `real_examples` (e.g. after editing `viz_scripts/tests/create_test_db.py`)
-  and regenerate the expected summary statistics and plot outputs from it:
+- To rebuild both dumps from the server's `real_examples` (e.g. after editing `viz_scripts/tests/create_test_db.py`):
+   ```
+   $ docker compose -f docker-compose.recreate-test-exp.yml up --build --exit-code-from create create
+   $ docker compose -f docker-compose.recreate-test-exp.yml up --build --exit-code-from dump dump
+   $ docker compose -f docker-compose.recreate-test-exp.yml down -v
+   ```
+  `create` loads the MULTILABEL DB (`openpath_stage_program`, tested with `stage-program`) and then the ENKETO DB
+  (`openpath_stage_timeuse`, tested with `stage-timeuse`), and `dump` writes both `.tar.gz` files.
+- To regenerate the expected summary statistics and plot outputs from the MULTILABEL dump:
    ```
    $ docker compose -f docker-compose.recreate-test-exp.yml run --build --rm regenerate
    $ docker compose -f docker-compose.recreate-test-exp.yml down -v
    ```
+  The `regenerate` service reads the `dump-multilabel` output. To rebuild only one dump, run its create step and then its dump step:
+   ```
+   $ docker compose -f docker-compose.recreate-test-exp.yml up --build --exit-code-from create-multilabel create-multilabel
+   $ docker compose -f docker-compose.recreate-test-exp.yml up --build --exit-code-from dump-multilabel dump-multilabel
+   $ docker compose -f docker-compose.recreate-test-exp.yml down -v
+   ```
+  (Use `create-timeuse` and `dump-timeuse` the same way for the ENKETO dump.)
+  `create_test_db.py` routes each real example by its inputs: MULTILABEL inputs (`manual/mode_confirm`, `manual/purpose_confirm`) go to
+  `openpath_stage_program.tar.gz` (tested with `stage-program`), and survey inputs (`manual/trip_user_input` etc.) go to
+  `openpath_stage_timeuse.tar.gz` (tested with `stage-timeuse`). Base-only examples go into both. `shankari_2016-01-12` and
+  `shankari_2016-01-13` load as one user, and `shankari_2023-04-14` is excluded from both, because their pipelines need Overpass queries
+  missing from the cached fixtures.
 - To regenerate only the expected values from the existing dump (e.g. after an intentional change to the plots):
    ```
    $ docker compose -f docker-compose.tests.yml run --build --rm notebook-server bash -c \
-       "source setup/activate.sh && cd saved-notebooks/tests && PYTHONPATH=/usr/src/app python regenerate_expected_plots.py"
+       "source setup/activate.sh && cd saved-notebooks/tests && TEST_STUDY=program PYTHONPATH=/usr/src/app python regenerate_expected_plots.py"
    $ docker compose -f docker-compose.tests.yml down -v
    ```
 
-Commit the dump, `expected_summary_statistics.json` and `expected_plots/` together.
+Commit the dump, `expected_summary_statistics_<study>.json` and `expected_plots_<study>/` together, where `<study>` is `program` or `timeuse`.
 
 ## Trobleshooting Tips
 

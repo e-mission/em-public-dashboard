@@ -35,5 +35,6 @@ services:
       db:
         condition: service_healthy
     volumes:
-      - ./viz_scripts/tests/data/openpath_prod_stage_program.tar.gz:/dump.tar.gz:ro
-    command: bash -c "mkdir -p /tmp/restore && tar xzf /dump.tar.gz -C /tmp/restore && mongorestore --host db --drop /tmp/restore/dump"
+      - ./viz_scripts/tests/data/openpath_stage_program.tar.gz:/dump-program.tar.gz:ro
+      - ./viz_scripts/tests/data/openpath_stage_timeuse.tar.gz:/dump-timeuse.tar.gz:ro
+    command: bash -c "mkdir -p /tmp/restore && tar xzf /dump-program.tar.gz -C /tmp/restore && tar xzf /dump-timeuse.tar.gz -C /tmp/restore && mongorestore --host db --drop /tmp/restore/dump"
