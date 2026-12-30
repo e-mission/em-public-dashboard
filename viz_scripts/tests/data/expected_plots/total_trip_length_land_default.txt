@@ -16,9 +16,9 @@ Gas Car Shared Ride is 9.918122887767108(28.7%).
 Walk is 2.4090206253129494(7.0%).
 
 Stacked Bar of: Sensed by OpenPATH
-202 trips (98% of all trips)
-from 37 testers and participants
-IN_VEHICLE is 1432.0428337449323(58.3%).
-UNKNOWN is 942.7206123634306(38.4%).
-BICYCLING is 40.447601986440816(1.6%).
-WALKING is 39.38297526750925(1.6%).
+184 trips (98% of all trips)
+from 32 testers and participants
+IN_VEHICLE is 1174.0121348227397(53.6%).
+UNKNOWN is 941.6745280480944(43.0%).
+BICYCLING is 40.447601986440816(1.8%).
+WALKING is 35.00577920762404(1.6%).

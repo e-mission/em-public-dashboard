@@ -1,15 +1,14 @@
-Number of trips per travel model under 55.9 kilometers
-[55.9 kilometers represents 80th percentile of trip length]Unable to generate
+Number of trips per travel model under 57.7 kilometers
+[57.7 kilometers represents 80th percentile of trip length]Unable to generate
 Bar chart of Labeled by user
 0 labeled trips.
-Reason: year is 2016. month is 8. Registered_participants is 40. Participants_with_at_least_one_trip is 8. Participant_with_at_least_one_labeled_trip is 0. Trips_with_at_least_one_label is 0. Trips_with_mode_confirm_label is 0. Trips_with_trip_purpose_label is 0. Trips_with_replaced_mode_label is 0.Unable to generate
+Reason: year is 2016. month is 8. Registered_participants is 35. Participants_with_at_least_one_trip is 6. Participant_with_at_least_one_labeled_trip is 0. Trips_with_at_least_one_label is 0. Trips_with_mode_confirm_label is 0. Trips_with_trip_purpose_label is 0. Trips_with_replaced_mode_label is 0.Unable to generate
 Bar chart of Labeled and Inferred by OpenPATH
 0 inferred trips.
-Reason: year is 2016. month is 8. Registered_participants is 40. Participants_with_at_least_one_trip is 8. Participant_with_at_least_one_inferred_trip is 0. Trips_with_at_least_one_inferred_label is 0. Trips_with_mode_confirm_inferred_label is 0. Trips_with_trip_purpose_inferred_label is 0. Trips_with_replaced_mode_inferred_label is 0.
+Reason: year is 2016. month is 8. Registered_participants is 35. Participants_with_at_least_one_trip is 6. Participant_with_at_least_one_inferred_trip is 0. Trips_with_at_least_one_inferred_label is 0. Trips_with_mode_confirm_inferred_label is 0. Trips_with_trip_purpose_inferred_label is 0. Trips_with_replaced_mode_inferred_label is 0.
 Stacked Bar of: Sensed by OpenPATH
-33 trips (79% of all trips)
-from 8 testers and participants
-IN_VEHICLE is 16(48.5%).
-WALKING is 11(33.3%).
-BICYCLING is 3(9.1%).
-UNKNOWN is 3(9.1%).
+25 trips (81% of all trips)
+from 6 testers and participants
+IN_VEHICLE is 15(60.0%).
+WALKING is 7(28.0%).
+BICYCLING is 3(12.0%).

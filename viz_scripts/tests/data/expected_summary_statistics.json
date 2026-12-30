@@ -1,14 +1,14 @@
 {
   "collection_counts": {
-    "Stage_Profiles": 40,
-    "Stage_analysis_timeseries": 15398,
-    "Stage_pipeline_state": 440,
-    "Stage_timeseries": 102728,
+    "Stage_Profiles": 35,
+    "Stage_analysis_timeseries": 14348,
+    "Stage_pipeline_state": 385,
+    "Stage_timeseries": 195227,
     "Stage_updateable_models": 0,
-    "Stage_uuids": 40
+    "Stage_uuids": 35
   },
-  "composite_trips": 216,
-  "confirmed_trips": 206,
+  "composite_trips": 197,
+  "confirmed_trips": 187,
   "label_counts": {
     "mode_confirm": {
       "e-bike": 6,
@@ -30,5 +30,5 @@
     }
   },
   "labeled_confirmed_trips": 12,
-  "users_with_composite_trips": 37
+  "users_with_composite_trips": 32
 }

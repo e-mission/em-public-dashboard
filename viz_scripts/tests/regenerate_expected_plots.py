@@ -10,8 +10,6 @@ import pymongo
 
 import test_generate_plots as tgp
 
-MONTHLY_OUTPUT = re.compile(r"_\d{4}_\d{2}_")
-
 
 def main():
     url = tgp.get_test_db_url()
@@ -22,17 +20,16 @@ def main():
         f.write("\n")
     print(f"Wrote {tgp.EXPECTED_STATS_FILE}")
 
-    start = tgp.run_generate_plots(url)
+    start, _ = tgp.run_generate_plots(url)
 
-    overall = sorted(p for p in tgp.PLOTS_DIR.iterdir()
-                     if p.suffix == ".txt" and not MONTHLY_OUTPUT.search(p.name)
-                     and p.stat().st_mtime >= start - 1)
+    generated = sorted(p for p in tgp.PLOTS_DIR.iterdir()
+                       if p.suffix == ".txt" and p.stat().st_mtime >= start - 1)
     tgp.EXPECTED_DIR.mkdir(parents=True, exist_ok=True)
     for old in tgp.EXPECTED_DIR.iterdir():
         old.unlink()
-    for p in overall:
+    for p in generated:
         shutil.copy2(p, tgp.EXPECTED_DIR)
-    print(f"Wrote {len(overall)} expected outputs to {tgp.EXPECTED_DIR}; review them with git diff")
+    print(f"Wrote {len(generated)} expected outputs to {tgp.EXPECTED_DIR}; review them with git diff")
 
 
 if __name__ == "__main__":

@@ -1,3 +1,3 @@
 Unable to generate
 Bar chart of Daily e-bike Distance per Active User (kilometers).
-Reason: year is 2016. month is 8. Registered_participants is 40. Participants_with_at_least_one_trip is 8. Participant_with_at_least_one_labeled_trip is 0. Trips_with_at_least_one_label is 0. Trips_with_mode_confirm_label is 0. Trips_with_trip_purpose_label is 0. Trips_with_replaced_mode_label is 0.
+Reason: year is 2016. month is 8. Registered_participants is 35. Participants_with_at_least_one_trip is 6. Participant_with_at_least_one_labeled_trip is 0. Trips_with_at_least_one_label is 0. Trips_with_mode_confirm_label is 0. Trips_with_trip_purpose_label is 0. Trips_with_replaced_mode_label is 0.
