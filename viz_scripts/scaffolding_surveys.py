@@ -1,5 +1,6 @@
 import re
 import urllib.request
+import numpy as np
 import pandas as pd
 import xml.dom.minidom as minidom
 
@@ -142,3 +143,20 @@ def translate_options(label, opt_dict):
         return final
     except:
         return label #probably a row without an answer
+
+#input: all survey responses, the survey name, the question column, and the option translations
+#output: counts of responses per translated option, ordered as in opt_dict (blank answers dropped)
+def get_plot_df(df_responses, survey_name, quest_name, opt_dict):
+    quest_frame = df_responses.copy()
+    quest_frame = quest_frame[quest_frame['survey_name'] == survey_name]
+    quest_frame[quest_name].replace('', np.nan, inplace=True)  # no-op under pandas 3 (chained assignment); blanks are removed by the reindex below, and quest_frame is not returned
+    quest_frame.dropna(subset=[quest_name], inplace=True)
+
+    quest_opts = opt_dict[survey_name].get(quest_name, {})
+    quest_frame[quest_name] = quest_frame[quest_name].apply(lambda x: translate_options(x, quest_opts))
+
+    plot_df = quest_frame.groupby(['survey_name', quest_name]).count().reset_index()
+    plot_df = plot_df[plot_df['survey_name'] == survey_name]
+    plot_df = plot_df.set_index(quest_name)[['start']]
+    plot_df = plot_df.reindex(quest_opts.values()).dropna() #ordered, as for likert
+    return plot_df

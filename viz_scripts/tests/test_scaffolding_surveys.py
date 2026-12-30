@@ -66,6 +66,39 @@ class TestCreateTripSurveyDataframe:
         assert responses['purpose'].iloc[0] == 'work'
         assert pd.isna(responses['purpose'].iloc[1])
 
+class TestGetPlotDf:
+    def test_get_plot_df_counts_translated_options_in_opt_dict_order(self):
+        responses = pd.DataFrame({
+            'survey_name': ['S1', 'S1', 'S1', 'S1', 'S2'],
+            'start': ['t1', 't2', 't3', 't4', 't5'],
+            'q1': ['1', '2', '2', '3', '1'],
+        })
+        # reversed on purpose, so the order must come from opt_dict, not from groupby
+        opt_dict = {'S1': {'q1': {'2': 'Good (2)', '1': 'Bad (1)'}}}
+        plot_df = scaffolding_surveys.get_plot_df(responses, 'S1', 'q1', opt_dict)
+        assert list(plot_df.index) == ['Good (2)', 'Bad (1)']
+        assert list(plot_df['start']) == [2, 1]
+
+    def test_get_plot_df_drops_blank_answers_and_other_surveys(self):
+        responses = pd.DataFrame({
+            'survey_name': ['S1', 'S1', 'S2'],
+            'start': ['t1', 't2', 't3'],
+            'q1': ['1', '', '1'],
+        })
+        opt_dict = {'S1': {'q1': {'1': 'Bad (1)'}}}
+        plot_df = scaffolding_surveys.get_plot_df(responses, 'S1', 'q1', opt_dict)
+        assert list(plot_df.index) == ['Bad (1)']
+        assert list(plot_df['start']) == [1]
+
+    def test_get_plot_df_all_blank_answers_returns_empty(self):
+        responses = pd.DataFrame({
+            'survey_name': ['S1', 'S1'],
+            'start': ['t1', 't2'],
+            'q1': ['', ''],
+        })
+        plot_df = scaffolding_surveys.get_plot_df(responses, 'S1', 'q1', {'S1': {'q1': {'1': 'Bad (1)'}}})
+        assert len(plot_df) == 0
+
 class TestBuildDictionaries:
     # Mock ODK/XForm sheets, served via file:// URLs so urlopen reads them locally
     select_form = """<?xml version="1.0"?>
