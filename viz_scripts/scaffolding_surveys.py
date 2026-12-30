@@ -149,8 +149,8 @@ def translate_options(label, opt_dict):
 def get_plot_df(df_responses, survey_name, quest_name, opt_dict):
     quest_frame = df_responses.copy()
     quest_frame = quest_frame[quest_frame['survey_name'] == survey_name]
-    quest_frame[quest_name].replace('', np.nan, inplace=True)  # no-op under pandas 3 (chained assignment); blanks are removed by the reindex below, and quest_frame is not returned
-    quest_frame.dropna(subset=[quest_name], inplace=True)
+    quest_frame[quest_name] = quest_frame[quest_name].replace('', np.nan)
+    quest_frame = quest_frame.dropna(subset=[quest_name])
 
     quest_opts = opt_dict[survey_name].get(quest_name, {})
     quest_frame[quest_name] = quest_frame[quest_name].apply(lambda x: translate_options(x, quest_opts))
