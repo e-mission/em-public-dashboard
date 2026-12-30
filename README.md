@@ -141,9 +141,11 @@ $ docker compose -f docker-compose.tests.yml run --build --rm notebook-server
 $ docker compose -f docker-compose.tests.yml down -v
 ```
 
-This is what CI runs. The `db-restore` service loads `viz_scripts/tests/data/openpath_stage_program.tar.gz`
-with `mongorestore` before the tests start. `test_generate_plots.py` checks summary statistics of that database,
-runs `bin/generate_plots.py` on it, and compares the outputs with `viz_scripts/tests/data/expected_plots_program`.
+This is what CI runs. The `db-restore` service loads both `viz_scripts/tests/data/openpath_stage_program.tar.gz` and
+`openpath_stage_timeuse.tar.gz` with `mongorestore` before the tests start. `test_generate_plots.py` runs twice: once against
+`openpath_stage_program` (`TEST_STUDY=program`) and once against `openpath_stage_timeuse` (`TEST_STUDY=timeuse`). For each
+study it checks summary statistics of that database, runs `bin/generate_plots.py` on it, and compares the outputs with
+`viz_scripts/tests/data/expected_plots_<study>`.
 The test stack uses its own throwaway database and `/plots` directory, so it does not touch your dev data or local `plots/`.
 
 The production, development, test and data-regeneration stacks share dashboard
@@ -190,7 +192,7 @@ Only do this when you intend to change the test data or the expected outputs, an
 - To regenerate only the expected values from the existing dump (e.g. after an intentional change to the plots):
    ```
    $ docker compose -f docker-compose.tests.yml run --build --rm notebook-server bash -c \
-       "source setup/activate.sh && cd saved-notebooks/tests && PYTHONPATH=/usr/src/app python regenerate_expected_plots.py"
+       "source setup/activate.sh && cd saved-notebooks/tests && TEST_STUDY=program PYTHONPATH=/usr/src/app python regenerate_expected_plots.py"
    $ docker compose -f docker-compose.tests.yml down -v
    ```
 

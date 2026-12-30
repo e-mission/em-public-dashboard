@@ -36,7 +36,7 @@ STUDIES = {
     },
 }
 # Selects the study to test; CI runs the default, then the timeuse study
-STUDY = STUDIES[os.environ.get("TEST_STUDY", "program")]
+STUDY = STUDIES[os.environ["TEST_STUDY"]]
 TEST_DB = STUDY["db"]
 NOTEBOOKS = STUDY["notebooks"]
 EXPECTED_DIR = TESTS_DIR / "data" / STUDY["expected_dir"]

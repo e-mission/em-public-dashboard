@@ -1,5 +1,5 @@
 # Test-only: regenerate the expected summary statistics and plot outputs from the test databases.
-# TEST_STUDY selects the study (default: program); its database must already be restored on the db server.
+# TEST_STUDY is required (program or timeuse) and selects the study; its database must already be restored on the db server.
 # Runs as the last step of docker-compose.recreate-test-exp.yml. To run it by hand in the docker-compose.tests.yml
 # stack from saved-notebooks/tests:
 #   TEST_STUDY=timeuse PYTHONPATH=/usr/src/app python regenerate_expected_plots.py
