@@ -143,7 +143,7 @@ $ docker compose -f docker-compose.tests.yml down -v
 
 This is what CI runs. The `db-restore` service loads `viz_scripts/tests/data/openpath_stage_program.tar.gz`
 with `mongorestore` before the tests start. `test_generate_plots.py` checks summary statistics of that database,
-runs `bin/generate_plots.py` on it, and compares the outputs with `viz_scripts/tests/data/expected_plots`.
+runs `bin/generate_plots.py` on it, and compares the outputs with `viz_scripts/tests/data/expected_plots_program`.
 The test stack uses its own throwaway database and `/plots` directory, so it does not touch your dev data or local `plots/`.
 
 The production, development, test and data-regeneration stacks share dashboard
@@ -194,7 +194,7 @@ Only do this when you intend to change the test data or the expected outputs, an
    $ docker compose -f docker-compose.tests.yml down -v
    ```
 
-Commit the dump, `expected_summary_statistics.json` and `expected_plots/` together.
+Commit the dump, `expected_summary_statistics_<study>.json` and `expected_plots_<study>/` together, where `<study>` is `program` or `timeuse`.
 
 ## Trobleshooting Tips
 

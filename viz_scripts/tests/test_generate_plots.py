@@ -22,8 +22,8 @@ STUDIES = {
         "db": "openpath_stage_program",
         "config": "stage-program",
         "notebooks": BASE_NOTEBOOKS + ["generic_metrics", "mode_specific_metrics", "mode_specific_timeseries", "energy_calculations"],
-        "expected_dir": "expected_plots",
-        "expected_stats": "expected_summary_statistics.json",
+        "expected_dir": "expected_plots_program",
+        "expected_stats": "expected_summary_statistics_program.json",
     },
     "timeuse": {
         "db": "openpath_stage_timeuse",
