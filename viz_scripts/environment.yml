@@ -6,7 +6,7 @@ dependencies:
   - folium=1.0.0
   - ipython=9.19.1
   - jedi=0.20.2
-  - jupyterlab=4.6.7
+  - jupyterlab=4.7.0
   - matplotlib=3.11.2
   - seaborn=0.13.2
   - pip:
